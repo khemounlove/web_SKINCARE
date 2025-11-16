@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart – SKINCARE</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>flower</text></svg>">
+
+  <style>
+    :root {
+      --bg: #fdfdfd;
+      --text: #1a1a1a;
+      --card-bg: #ffffff;
+      --border: #e5e7eb;
+      --primary: #ec4899;
+      --primary-dark: #db2777;
+      --gray: #6b7280;
+      --light: #f9fafb;
+      --shadow: 0 10px 25px rgba(0,0,0,0.08);
+      --radius: 16px;
+      --transition: all 0.3s ease;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f0f0f;
+      --text: #f1f1f1;
+      --card-bg: #1a1a1a;
+      --border: #2d2d2d;
+      --light: #1f1f1f;
+      --shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; transition: var(--transition); }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 1rem; }
+    a { text-decoration: none; color: inherit; }
+    ul, li { list-style: none; }
+
+    /* Header */
+    .header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 1000;
+      backdrop-filter: blur(10px);
+    }
+    .nav-container {
+      display: flex; justify-content: space-between; align-items: center; padding: 1rem 0;
+    }
+    .logo { font-size: 1.8rem; font-weight: 700; background: linear-gradient(135deg, #ec4899, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .nav { display: flex; gap: 2rem; align-items: center; }
+    .nav-link { font-weight: 500; color: var(--text); transition: var(--transition); position: relative; }
+    .nav-link:hover, .nav-link.active { color: var(--primary); }
+    .nav-link.active::after {
+      content: ''; position: absolute; bottom: -8px; left: 0; width: 100%; height: 3px;
+      background: var(--primary); border-radius: 2px;
+    }
+
+    /* Dropdown */
+    .dropdown { position: relative; }
+    .dropdown-toggle { display: flex; align-items: center; gap: 0.5rem; }
+    .dropdown-menu {
+      position: absolute; top: 100%; left: 0; background: var(--card-bg);
+      border: 1px solid var(--border); border-radius: var(--radius); min-width: 200px;
+      opacity: 0; visibility: hidden; transform: translateY(-10px);
+      transition: var(--transition); box-shadow: var(--shadow); z-index: 100;
+    }
+    .dropdown:hover .dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+    .dropdown-item {
+      display: block; padding: 0.75rem 1rem; color: var(--text); font-weight: 500; transition: var(--transition);
+    }
+    .dropdown-item:hover { background: var(--light); color: var(--primary); }
+
+    .header-actions { display: flex; align-items: center; gap: 1rem; }
+
+    .theme-toggle {
+      background: var(--light); border: 1px solid var(--border);
+      width: 50px; height: 26px; border-radius: 50px; position: relative; cursor: pointer;
+    }
+    .theme-toggle .toggle-ball {
+      position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+      background: var(--primary); border-radius: 50%; transition: var(--transition);
+    }
+    [data-theme="dark"] .theme-toggle .toggle-ball { transform: translateX(24px); }
+
+    .cart-btn {
+      background: var(--primary); color: white; padding: 0.6rem 1.2rem; border-radius: 50px;
+      font-weight: 600; display: flex; align-items: center; gap: 0.5rem;
+      transition: var(--transition); box-shadow: 0 6px 15px rgba(236,72,153,0.3);
+    }
+    .cart-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+    .cart-count {
+      position: absolute; top: -8px; right: -8px; background: white; color: var(--primary);
+      font-size: 0.7rem; font-weight: 700; width: 20px; height: 20px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg);
+    }
+
+    /* Cart Page */
+    .cart-page { padding: 4rem 0; }
+    .page-title {
+      text-align: center; font-size: 2.4rem; margin-bottom: 2.5rem;
+      background: linear-gradient(135deg, #ec4899, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .cart-container {
+      display: grid; grid-template-columns: 1fr 380px; gap: 3rem; align-items: start;
+    }
+
+    .cart-items {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .cart-header {
+      padding: 1.5rem; border-bottom: 1px solid var(--border); font-weight: 600; background: var(--light); font-size: 1.1rem;
+    }
+
+    .cart-item {
+      display: grid; grid-template-columns: 90px 1fr 120px 110px 50px;
+      gap: 1rem; padding: 1.5rem; border-bottom: 1px solid var(--border); align-items: center;
+    }
+    .cart-item img {
+      width: 90px; height: 90px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .item-info h4 { font-size: 1.15rem; margin-bottom: 0.4rem; }
+    .item-info p { color: var(--gray); font-size: 0.95rem; }
+
+    .item-price { font-weight: 700; color: var(--primary); font-size: 1.1rem; }
+
+    .quantity {
+      display: flex; align-items: center; gap: 0.6rem; background: var(--light); border-radius: 50px; padding: 0.4rem;
+    }
+    .qty-btn {
+      width: 36px; height: 36px; background: transparent; border: none;
+      font-size: 1.1rem; color: var(--primary); cursor: pointer; border-radius: 50%;
+      transition: var(--transition);
+    }
+    .qty-btn:hover { background: #fce7f3; transform: scale(1.1); }
+    .qty-input {
+      width: 50px; text-align: center; border: none; background: transparent; font-weight: 600; font-size: 1rem;
+    }
+
+    .remove-btn {
+      color: var(--danger); font-size: 1.3rem; cursor: pointer; transition: var(--transition);
+    }
+    .remove-btn:hover { transform: scale(1.2); color: #dc2626; }
+
+    .empty-cart {
+      text-align: center; padding: 4rem 2rem; color: var(--gray);
+    }
+    .empty-cart i { font-size: 4rem; margin-bottom: 1rem; color: #ddd; }
+    .empty-cart a { color: var(--primary); font-weight: 600; text-decoration: underline; }
+
+    /* Order Summary */
+    .order-summary {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 2rem; height: fit-content; position: sticky; top: 100px;
+    }
+    .summary-title {
+      font-size: 1.6rem; margin-bottom: 1.5rem; color: var(--primary);
+      padding-bottom: 0.75rem; border-bottom: 2px solid var(--border);
+    }
+    .summary-row {
+      display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 1.05rem;
+    }
+    .summary-row.total {
+      font-weight: 700; font-size: 1.4rem; color: var(--primary);
+      padding-top: 1.2rem; border-top: 2px solid var(--border); margin-top: 1.5rem;
+    }
+
+    .checkout-btn {
+      width: 100%; background: var(--primary); color: white; padding: 1.1rem;
+      border: none; border-radius: 50px; font-weight: 600; font-size: 1.1rem;
+      cursor: pointer; transition: var(--transition); margin-top: 1.5rem;
+      box-shadow: 0 8px 20px rgba(236,72,153,0.3);
+    }
+    .checkout-btn:hover {
+      background: var(--primary-dark); transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(236,72,153,0.4);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--card-bg); padding: 5rem 0 2rem; border-top: 1px solid var(--border); margin-top: 6rem;
+    }
+    .footer-container {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 3rem; margin-bottom: 3rem;
+    }
+    .footer-col h3 {
+      font-size: 2rem; font-weight: 800; background: linear-gradient(135deg,#ec4899,#f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem;
+    }
+    .footer-col a { display: block; color: var(--gray); margin: 0.6rem 0; transition: var(--transition); }
+    .footer-col a:hover { color: var(--primary); padding-left: 0.5rem; }
+    .social-links { display: flex; gap: 1rem; margin-top: 1rem; }
+    .social-links a {
+      width: 44px; height: 44px; background: var(--light); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+      color: var(--text); transition: var(--transition);
+    }
+    .social-links a:hover { background: var(--primary); color: white; transform: translateY(-3px); }
+
+    .copyright {
+      text-align: center; color: var(--gray); font-size: 0.95rem;
+      padding-top: 2rem; border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 992px) {
+      .cart-container { grid-template-columns: 1fr; }
+      .order-summary { position: static; }
+    }
+    @media (max-width: 768px) {
+      .cart-item { grid-template-columns: 80px 1fr; gap: 1rem; }
+      .item-price, .quantity, .remove-btn { grid-column: 2; margin-top: 0.5rem; }
+      .nav { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">SKINCARE</a>
+
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <div class="dropdown">
+          <a href="shop.html" class="nav-link dropdown-toggle active">Shop <i class="fas fa-chevron-down"></i></a>
+          <ul class="dropdown-menu">
+            <li><a href="shop.html" class="dropdown-item">All Products</a></li>
+            <li><a href="product_details.html?id=1" class="dropdown-item">Single Product</a></li>
+          </ul>
+        </div>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="my-orders.html" class="nav-links">My Order</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+          <div class="toggle-ball"></div>
+        </button>
+        <div style="position:relative;">
+          <a href="cart.html" class="cart-btn">
+            <i class="fas fa-shopping-bag"></i> Cart
+          </a>
+          <span id="cartCount" class="cart-count">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cart Page -->
+  <main class="container">
+    <section class="cart-page">
+      <h1 class="page-title">Your Shopping Cart</h1>
+
+      <div class="cart-container">
+        <!-- Cart Items -->
+        <div class="cart-items">
+          <div class="cart-header">NO PRODUCT IN HERE.</div>
+          <div id="cartItemsList"></div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+          <h3 class="summary-title">Order Summary</h3>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="subtotal">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span>Free</span>
+          </div>
+          <div class="summary-row">
+            <span>Tax</span>
+            <span id="tax">$0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total</span>
+            <span id="total">$0.00</span>
+          </div>
+
+          <a href="checkout.html" class="checkout-btn">
+            Proceed to Checkout
+          </a>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyCart" class="empty-cart" style="display:none; margin-top: 3rem;">
+        <i class="fas fa-shopping-bag"></i>
+        <p>Your cart is currently empty</p>
+        <a href="shop.html">Continue Shopping</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-col">
+        <h3>SKINCARE</h3>
+        <p>Natural. Clean. Effective.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Follow Us</h4>
+        <div class="social-links">
+          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+    </div>
+    <p class="copyright">© <span id="currentYear"></span> SKINCARE. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    html.dataset.theme = savedTheme;
+    themeToggle.addEventListener('click', () => {
+      const newTheme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      html.dataset.theme = newTheme;
+      localStorage.setItem('theme', newTheme);
+    });
+
+    // Product Data (same as your shop)
+    const products = [
+      { id: 1, title: "Hydrating Serum", price: 42, img: "https://sukinnaturals.com.au/cdn/shop/files/Sukin_Hydrating_Serum_Product_Image_BOTTLE_Large_0863bb49-f73f-4f5a-9f11-94074f099a48.jpg?v=1689312042" },
+      { id: 2, title: "Vitamin C Cream", price: 38, img: "https://www.mamaorganic.pk/cdn/shop/files/VitaminCNightCream.jpg?v=1685431913" },
+      { id: 3, title: "Gentle Cleanser", price: 28, img: "https://static.beautytocare.com/cdn-cgi/image/f=auto/media/catalog/product/c/e/cetaphil-gentle-exfoliating-cleanser-178g_2.jpg" },
+      { id: 4, title: "Rose Toner", price: 32, img: "https://naturalwonders.pk/cdn/shop/products/03.jpg?v=1670961657" },
+      { id: 5, title: "Niacinamide Serum", price: 45, img: "https://img.drz.lazcdn.com/static/np/p/d73e8644bd17bd9cf71f4555111e8969.jpg_720x720q80.jpg" },
+      { id: 6, title: "Retinol Serum", price: 58, img: "https://vincebeauty.com/cdn/shop/files/Best_Retinol_Night_Serum_For_Anti_Aging_in_Dubai_UAE.webp?v=1756373613" },
+      { id: 7, title: "Night Repair Cream", price: 48, img: "https://i5.walmartimages.com/seo/No7-Pure-Retinol-Night-Repair-Cream-with-Collagen-Peptides-and-Bisabolol-All-Skin-Types-1-69-oz_7cac67a8-716b-4c60-aaa5-ab8ce884fbd3.872211a04cbbec8f8ff8c038934dd907.png?odnHeight=768&odnWidth=768&odnBg=FFFFFF" },
+      { id: 8, title: "Calming Toner", price: 31, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRL2hr0ls6KOm82D84o4UN_LgPCCk2jYcTgHQ&s" },
+      { id: 9, title: "Sunscreen Ultra", price: 51, img: "https://www.britishcosmetics.com/cdn/shop/files/WhatsApp-Image-2024-10-14-at-08.34.37.jpg?v=1741499240" },
+      { id: 10, title: "Oil Cleanser", price: 29, img: "https://media.ulta.com/i/ulta/2626991?w=500&h=500" },
+      { id: 11, title: "Purifying Cleanser", price: 22, img: "https://caroline.com.my/wp-content/uploads/2016/08/Purifying-Cleanser-2.jpg" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+    function updateCartCount() {
+      const total = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      const countEl = document.getElementById('cartCount');
+      countEl.textContent = total;
+      countEl.style.display = total > 0 ? 'flex' : 'none';
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cartItemsList');
+      const empty = document.getElementById('emptyCart');
+      const summary = document.querySelector('.order-summary');
+
+      if (cart.length === 0) {
+        empty.style.display = 'block';
+        list.innerHTML = '';
+        summary.style.display = 'none';
+        return;
+      }
+
+      empty.style.display = 'none';
+      summary.style.display = 'block';
+
+      list.innerHTML = '';
+      let subtotal = 0;
+
+      cart.forEach((item, index) => {
+        const product = products.find(p => p.id === item.id);
+        if (!product) return;
+
+        const itemTotal = product.price * (item.qty || 1);
+        subtotal += itemTotal;
+
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+          <img src="${product.img}" alt="${product.title}">
+          <div class="item-info">
+            <h4>${product.title}</h4>
+            <p>$${product.price.toFixed(2)} each</p>
+          </div>
+          <div class="quantity">
+            <button class="qty-btn" onclick="updateQty(${index}, -1)">–</button>
+            <input type="number" class="qty-input" value="${item.qty || 1}" readonly>
+            <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+          </div>
+          <div class="item-price">$${itemTotal.toFixed(2)}</div>
+          <button class="remove-btn" onclick="removeItem(${index})">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        `;
+        list.appendChild(div);
+      });
+
+      const tax = subtotal * 0.00; // Free tax or adjust as needed
+      const total = subtotal + tax;
+
+      document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+      document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+    }
+
+    window.updateQty = (index, change) => {
+      cart[index].qty = Math.max(1, (cart[index].qty || 1) + change);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+      updateCartCount();
+    };
+
+    window.removeItem = (index) => {
+      cart.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+      updateCartCount();
+    };
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCartCount();
+      renderCart();
+    });
+  </script>
+</body>
+</html>

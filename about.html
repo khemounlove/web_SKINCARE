@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us – SKINCARE</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>flower</text></svg>">
+
+  <!-- Custom CSS -->
+  <style>
+    .cart-btn {
+      background: var(--primary); color: white; padding: 0.6rem 1.2rem; border-radius: 50px;
+      font-weight: 600; display: flex; align-items: center; gap: 0.5rem;
+      transition: var(--transition); box-shadow: 0 6px 15px rgba(236,72,153,0.3);
+    }
+    .cart-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+    .cart-count {
+      position: absolute; top: -8px; right: -8px; background: white; color: var(--primary);
+      font-size: 0.7rem; font-weight: 700; width: 20px; height: 20px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg);
+    }
+
+    /* Cart Page */
+    .cart-page { padding: 4rem 0; }
+    .page-title {
+      text-align: center; font-size: 2.4rem; margin-bottom: 2.5rem;
+      background: linear-gradient(135deg, #ec4899, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .cart-container {
+      display: grid; grid-template-columns: 1fr 380px; gap: 3rem; align-items: start;
+    }
+
+    .cart-items {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .cart-header {
+      padding: 1.5rem; border-bottom: 1px solid var(--border); font-weight: 600; background: var(--light); font-size: 1.1rem;
+    }
+
+    .cart-item {
+      display: grid; grid-template-columns: 90px 1fr 120px 110px 50px;
+      gap: 1rem; padding: 1.5rem; border-bottom: 1px solid var(--border); align-items: center;
+    }
+    .cart-item img {
+      width: 90px; height: 90px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .item-info h4 { font-size: 1.15rem; margin-bottom: 0.4rem; }
+    .item-info p { color: var(--gray); font-size: 0.95rem; }
+
+    .item-price { font-weight: 700; color: var(--primary); font-size: 1.1rem; }
+
+    .quantity {
+      display: flex; align-items: center; gap: 0.6rem; background: var(--light); border-radius: 50px; padding: 0.4rem;
+    }
+    .qty-btn {
+      width: 36px; height: 36px; background: transparent; border: none;
+      font-size: 1.1rem; color: var(--primary); cursor: pointer; border-radius: 50%;
+      transition: var(--transition);
+    }
+    .qty-btn:hover { background: #fce7f3; transform: scale(1.1); }
+    .qty-input {
+      width: 50px; text-align: center; border: none; background: transparent; font-weight: 600; font-size: 1rem;
+    }
+
+    .remove-btn {
+      color: var(--danger); font-size: 1.3rem; cursor: pointer; transition: var(--transition);
+    }
+    .remove-btn:hover { transform: scale(1.2); color: #dc2626; }
+
+    .empty-cart {
+      text-align: center; padding: 4rem 2rem; color: var(--gray);
+    }
+    .empty-cart i { font-size: 4rem; margin-bottom: 1rem; color: #ddd; }
+    .empty-cart a { color: var(--primary); font-weight: 600; text-decoration: underline; }
+
+    /* === ROOT VARIABLES === */
+    :root {
+      --bg: #fdfdfd;
+      --text: #1a1a1a;
+      --card-bg: #ffffff;
+      --border: #e5e7eb;
+      --primary: #ec4899;
+      --primary-dark: #db2777;
+      --secondary: #f472b6;
+      --gray: #6b7280;
+      --light: #f9fafb;
+      --shadow: 0 10px 25px rgba(0,0,0,0.08);
+      --radius: 16px;
+      --transition: all 0.3s ease;
+      --accent-gradient: linear-gradient(135deg, #ec4899, #f472b6);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f0f0f;
+      --text: #f1f1f1;
+      --card-bg: #1a1a1a;
+      --border: #2d2d2d;
+      --light: #1f1f1f;
+      --shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    /* === GLOBAL === */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: var(--transition);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+    h1, h2, h3, h4 { font-weight: 600; line-height: 1.3; }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    /* ==== REMOVE ALL LIST BULLETS ==== */
+       ul, li { list-style: none; }
+      .dropdown-item:hover {
+        background: var(--light);
+        color: var(--primary);
+      }
+
+    /* === HEADER === */
+    .header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+    }
+    .nav-container { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+    .logo { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+    .nav { display: flex; gap: 2rem; align-items: center; }
+    .nav-link { font-weight: 500; color: var(--text); transition: var(--transition); position: relative; }
+    .nav-link:hover, .nav-link.active { color: var(--primary); }
+    .nav-link.active::after {
+      content: ''; position: absolute; bottom: -8px; left: 0; width: 100%; height: 3px;
+      background: var(--primary); border-radius: 2px;
+    }
+
+    /* === DROPDOWN === */
+    .dropdown { position: relative; }
+    .dropdown-toggle {
+      display: flex; align-items: center; gap: 0.5rem; font-weight: 500;
+    }
+    .dropdown-menu {
+      position: absolute; top: 100%; left: 0; background: var(--card-bg);
+      border: 1px solid var(--border); border-radius: var(--radius); min-width: 200px;
+      opacity: 0; visibility: hidden; transform: translateY(-10px);
+      transition: var(--transition); box-shadow: var(--shadow); z-index: 100;
+    }
+    .dropdown:hover .dropdown-menu {
+      opacity: 1; visibility: visible; transform: translateY(0);
+    }
+    .dropdown-item {
+      display: block; padding: 0.75rem 1rem; color: var(--text); font-weight: 500;
+      transition: var(--transition);
+    }
+    .dropdown-item:hover {
+      background: var(--light); color: var(--primary);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 1rem; }
+    .theme-toggle {
+      background: var(--light); border: 1px solid var(--border); width: 50px; height: 26px; border-radius: 50px;
+      position: relative; cursor: pointer; transition: var(--transition);
+    }
+    .theme-toggle .toggle-ball {
+      position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: var(--primary);
+      border-radius: 50%; transition: var(--transition);
+    }
+    [data-theme="dark"] .theme-toggle .toggle-ball { transform: translateX(24px); }
+    .theme-toggle span { position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.8rem; opacity: 0.7; }
+    .sun { left: 8px; } .moon { right: 8px; }
+
+    /* === HERO BANNER === */
+    .hero {
+      position: relative;
+      height: 70vh;
+      min-height: 500px;
+      background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1556229010-6c98d7d8f6b8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      margin-bottom: 4rem;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0; background: var(--accent-gradient); opacity: 0.2;
+    }
+    .hero-content {
+      position: relative; z-index: 2; max-width: 800px; padding: 2rem;
+    }
+    .hero h1 {
+      font-size: 3.5rem; margin-bottom: 1rem; text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .hero p {
+      font-size: 1.4rem; margin-bottom: 1.5rem; opacity: 0.95;
+    }
+    .btn-primary {
+      background: white; color: var(--primary); padding: 0.9rem 2rem; border-radius: 50px;
+      font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; transition: var(--transition);
+      box-shadow: 0 8px 25px rgba(236,72,153,0.3);
+    }
+    .btn-primary:hover {
+      background: var(--primary); color: white; transform: translateY(-3px);
+    }
+
+    /* === ABOUT SECTION === */
+    .about-section { padding: 4rem 0; text-align: center; }
+    .section-title {
+      font-size: 2.5rem; margin-bottom: 1rem; color: var(--primary);
+    }
+    .lead { font-size: 1.3rem; color: var(--gray); max-width: 800px; margin: 0 auto 3rem; }
+
+    .values-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; margin: 4rem 0;
+    }
+    .value-card {
+      background: var(--card-bg); padding: 2.5rem 1.5rem; border-radius: var(--radius);
+      box-shadow: var(--shadow); transition: var(--transition); text-align: center;
+    }
+    .value-card:hover { transform: translateY(-12px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+    .value-icon {
+      width: 70px; height: 70px; background: var(--accent-gradient); color: white;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin: 0 auto 1.5rem;
+    }
+    .value-card h3 { font-size: 1.4rem; margin-bottom: 0.8rem; color: var(--primary); }
+    .value-card p { color: var(--gray); font-size: 1rem; }
+
+    /* === STATS COUNTER === */
+    .stats {
+      background: var(--light); padding: 4rem 0; text-align: center;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2rem;
+    }
+    .stat-item h3 {
+      font-size: 2.8rem; color: var(--primary); margin-bottom: 0.5rem;
+    }
+    .stat-item p { color: var(--gray); font-weight: 500; }
+
+    /* === TESTIMONIAL CAROUSEL === */
+    .testimonials {
+      padding: 5rem 0; background: var(--card-bg); position: relative; overflow: hidden;
+    }
+    .testimonial-slider {
+      max-width: 800px; margin: 0 auto; position: relative;
+    }
+    .testimonial {
+      text-align: center; padding: 2.5rem; opacity: 0; transition: opacity 0.6s ease;
+      position: absolute; width: 100%; top: 0; left: 0;
+    }
+    .testimonial.active { opacity: 1; position: relative; }
+    .testimonial-text {
+      font-size: 1.3rem; font-style: italic; margin-bottom: 1.5rem; color: var(--text);
+      position: relative; padding: 0 2rem;
+    }
+    .testimonial-text::before, .testimonial-text::after {
+      content: '"'; font-size: 5rem; color: var(--primary); opacity: 0.15;
+      position: absolute; font-family: Georgia, serif;
+    }
+    .testimonial-text::before { top: -30px; left: 0; }
+    .testimonial-text::after { bottom: -50px; right: 0; }
+    .testimonial-author {
+      font-weight: 600; color: var(--primary); font-size: 1.1rem;
+    }
+    .testimonial-role { color: var(--gray); font-size: 0.95rem; }
+
+    /* === TEAM SECTION === */
+    .team {
+      padding: 5rem 0; background: var(--light);
+    }
+    .team h2 { text-align: center; font-size: 2.5rem; margin-bottom: 3rem; color: var(--primary); }
+    .team-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2.5rem;
+    }
+    .team-member {
+      text-align: center; transition: var(--transition);
+    }
+    .team-member:hover { transform: translateY(-8px); }
+    .team-member img {
+      width: 160px; height: 160px; border-radius: 50%; object-fit: cover; margin: 0 auto 1.2rem;
+      border: 6px solid var(--card-bg); box-shadow: var(--shadow);
+    }
+    .team-member h3 { font-size: 1.3rem; margin-bottom: 0.3rem; }
+    .team-member p { color: var(--gray); font-size: 0.95rem; }
+
+    /* === FOOTER === */
+    .footer {
+      background: var(--card-bg); padding: 4rem 0 2rem; border-top: 1px solid var(--border); margin-top: 5rem;
+    }
+    .footer-container {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 3rem;
+    }
+    .footer-col h3, .footer-col h4 { color: var(--primary); margin-bottom: 1rem; }
+    .footer-col a { display: block; color: var(--gray); margin-bottom: 0.5rem; transition: var(--transition); }
+    .footer-col a:hover { color: var(--primary); padding-left: 0.5rem; }
+    .social-links { display: flex; gap: 1rem; margin-top: 1rem; }
+    .social-links a {
+      width: 40px; height: 40px; background: var(--light); border-radius: 50%; display: flex;
+      align-items: center; justify-content: center; font-size: 1.2rem; color: var(--text); transition: var(--transition);
+    }
+    .social-links a:hover { background: var(--primary); color: white; transform: translateY(-3px); }
+    .copyright {
+      text-align: center; color: var(--gray); font-size: 0.9rem; padding-top: 2rem; border-top: 1px solid var(--border);
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 992px) {
+      .hero h1 { font-size: 2.8rem; }
+      .hero p { font-size: 1.2rem; }
+    }
+    @media (max-width: 768px) {
+      .nav { display: none; }
+      .hero { height: 60vh; }
+      .hero h1 { font-size: 2.5rem; }
+      .section-title { font-size: 2rem; }
+      .testimonial-text { font-size: 1.1rem; padding: 0 1rem; }
+      .testimonial-text::before, .testimonial-text::after { font-size: 4rem; }
+    }
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 2.2rem; }
+      .btn-primary { padding: 0.8rem 1.5rem; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="header" role="banner">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">SKINCARE</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="index.html" class="nav-link">Home</a>
+
+        <!-- SHOP DROPDOWN -->
+        <div class="dropdown">
+          <a href="shop.html" class="nav-link dropdown-toggle">Shop<i class="fas fa-chevron-down"></i></a>
+           <ul class="dropdown-menu">
+            <li><a href="shop.html" class="dropdown-item">All Products</a></li>
+            <li><a href="product_details.html?id=1" class="dropdown-item">Single Product</a></li>
+          </ul>
+        </div>
+
+        <a href="about.html" class="nav-link active">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="my-orders.html" class="nav-links">My Order</a>
+      </nav>
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+          <span class="sun"></span>
+          <span class="moon"></span>
+          <div class="toggle-ball"></div>
+        </button>
+        <div style="position:relative;">
+          <a href="cart.html" class="cart-btn">
+            <i class="fas fa-shopping-bag"></i> Cart
+          </a>
+          <span id="cartCount" class="cart-count">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Crafted with Nature, Backed by Science</h1>
+      <p>Clean, cruelty-free skincare that delivers real results — sustainably and ethically.</p>
+      <a href="shop.html" class="btn-primary">
+        <i class="fas fa-spa"></i> Explore Products
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== VALUES SECTION ==================== -->
+  <section class="about-section">
+    <div class="container">
+      <h2 class="section-title">Our Promise to You</h2>
+      <p class="lead">We believe skincare should be simple, effective, and kind — to your skin and the planet.</p>
+
+      <div class="values-grid">
+        <div class="value-card">
+          <div class="value-icon"><i class="fas fa-leaf"></i></div>
+          <h3>100% Natural</h3>
+          <p>Only plant-based, non-toxic ingredients. No fillers, no synthetics, no compromises.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-icon"><i class="fas fa-heart"></i></div>
+          <h3>Cruelty-Free</h3>
+          <p>Leaping Bunny certified. Never tested on animals. Vegan formulas only.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-icon"><i class="fas fa-recycle"></i></div>
+          <h3>Sustainable</h3>
+          <p>Recyclable glass & paper packaging. Carbon-neutral shipping. Zero waste goal.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STATS COUNTER ==================== -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <h3 class="counter" data-target="50000">0</h3>
+          <p>Happy Customers</p>
+        </div>
+        <div class="stat-item">
+          <h3 class="counter" data-target="4.8">0.0</h3>
+          <p>Average Rating</p>
+        </div>
+        <div class="stat-item">
+          <h3 class="counter" data-target="12">0</h3>
+          <p>Products Launched</p>
+        </div>
+        <div class="stat-item">
+          <h3 class="counter" data-target="100">0</h3>
+          <p>Natural Ingredients</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TESTIMONIALS ==================== -->
+  <section class="testimonials">
+    <div class="container">
+      <h2 class="section-title">What Our Customers Say</h2>
+      <div class="testimonial-slider">
+        <div class="testimonial active">
+          <p class="testimonial-text">
+            SKINCARE transformed my sensitive skin. No more redness, just glow. I finally trust what I put on my face.
+          </p>
+          <div class="testimonial-author">— Sarah K.</div>
+          <div class="testimonial-role">Verified Customer</div>
+        </div>
+        <div class="testimonial">
+          <p class="testimonial-text">
+            The Hydrating Serum is magic in a bottle. My skin drinks it up and stays plump all day.
+          </p>
+          <div class="testimonial-author">— Mia L.</div>
+          <div class="testimonial-role">Beauty Blogger</div>
+        </div>
+        <div class="testimonial">
+          <p class="testimonial-text">
+            Finally, a brand that walks the talk. Clean, effective, and truly sustainable.
+          </p>
+          <div class="testimonial-author">— James R.</div>
+          <div class="testimonial-role">Eco-Conscious Shopper</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TEAM SECTION ==================== -->
+  <section class="team">
+    <div class="container">
+      <h2>Meet Our Founders</h2>
+      <div class="team-grid">
+        <div class="team-member">
+          <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&fit=crop&w=300&q=80" alt="Emma Chen">
+          <h3>Emma Chen</h3>
+          <p>Co-Founder & Formulator</p>
+        </div>
+        <div class="team-member">
+          <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&fit=crop&w=300&q=80" alt="Alex Rivera">
+          <h3>Alex Rivera</h3>
+          <p>Co-Founder & Sustainability Lead</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-col">
+        <h3>SKINCARE</h3>
+        <p>Natural. Clean. Effective.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Follow Us</h4>
+        <div class="social-links">
+          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+    </div>
+    <p class="copyright">© <span id="currentYear"></span> SKINCARE. All rights reserved.</p>
+  </footer>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    // Update Year
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    html.dataset.theme = savedTheme;
+    themeToggle.addEventListener('click', () => {
+      const newTheme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      html.dataset.theme = newTheme;
+      localStorage.setItem('theme', newTheme);
+    });
+
+    // Counter Animation
+    const counters = document.querySelectorAll('.counter');
+    const countObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const counter = entry.target;
+          const target = +counter.dataset.target;
+          const isFloat = target % 1 !== 0;
+          const increment = target / 80;
+          let current = 0;
+
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+              counter.textContent = isFloat ? target.toFixed(1) : target;
+              clearInterval(timer);
+            } else {
+              counter.textContent = isFloat ? current.toFixed(1) : Math.floor(current);
+            }
+          }, 25);
+
+          countObserver.unobserve(counter);
+        }
+      });
+    }, { threshold: 0.7 });
+
+    counters.forEach(counter => countObserver.observe(counter));
+
+    // Testimonial Slider
+    const testimonials = document.querySelectorAll('.testimonial');
+    let currentTestimonial = 0;
+    const showTestimonial = (index) => {
+      testimonials.forEach((t, i) => {
+        t.classList.toggle('active', i === index);
+      });
+    };
+    setInterval(() => {
+      currentTestimonial = (currentTestimonial + 1) % testimonials.length;
+      showTestimonial(currentTestimonial);
+    }, 6000);
+    showTestimonial(0);
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+    function updateCartCount() {
+      const total = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      const countEl = document.getElementById('cartCount');
+      countEl.textContent = total;
+      countEl.style.display = total > 0 ? 'flex' : 'none';
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cartItemsList');
+      const empty = document.getElementById('emptyCart');
+      const summary = document.querySelector('.order-summary');
+
+      if (cart.length === 0) {
+        empty.style.display = 'block';
+        list.innerHTML = '';
+        summary.style.display = 'none';
+        return;
+      }
+
+      empty.style.display = 'none';
+      summary.style.display = 'block';
+
+      list.innerHTML = '';
+      let subtotal = 0;
+
+      cart.forEach((item, index) => {
+        const product = products.find(p => p.id === item.id);
+        if (!product) return;
+
+        const itemTotal = product.price * (item.qty || 1);
+        subtotal += itemTotal;
+
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+          <img src="${product.img}" alt="${product.title}">
+          <div class="item-info">
+            <h4>${product.title}</h4>
+            <p>$${product.price.toFixed(2)} each</p>
+          </div>
+          <div class="quantity">
+            <button class="qty-btn" onclick="updateQty(${index}, -1)">–</button>
+            <input type="number" class="qty-input" value="${item.qty || 1}" readonly>
+            <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+          </div>
+          <div class="item-price">$${itemTotal.toFixed(2)}</div>
+          <button class="remove-btn" onclick="removeItem(${index})">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        `;
+        list.appendChild(div);
+      });
+
+      const tax = subtotal * 0.00; // Free tax or adjust as needed
+      const total = subtotal + tax;
+
+      document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+      document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+    }
+
+    window.updateQty = (index, change) => {
+      cart[index].qty = Math.max(1, (cart[index].qty || 1) + change);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+      updateCartCount();
+    };
+
+    window.removeItem = (index) => {
+      cart.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+      updateCartCount();
+    };
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCartCount();
+      renderCart();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details – SKINCARE</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>flower</text></svg>">
+
+  <style>
+     /* ==== REMOVE ALL LIST BULLETS ==== */
+       ul, li { list-style: none; }
+      .dropdown-item:hover {
+        background: var(--light);
+        color: var(--primary);
+      }
+    :root {
+      --bg: #fdfdfd; --text: #1a1a1a; --card-bg: #ffffff; --border: #e5e7eb;
+      --primary: #ec4899; --primary-dark: #db2777; --gray: #6b7280; --light: #f9fafb;
+      --shadow: 0 10px 25px rgba(0,0,0,0.08); --radius: 16px; --transition: all 0.3s ease;
+      --star-filled: #fbbf24; --star-empty: #d1d5db;
+    }
+    [data-theme="dark"] {
+      --bg: #0f0f0f; --text: #f1f1f1; --card-bg: #1a1a1a; --border: #2d2d2d;
+      --light: #1f1f1f; --shadow: 0 10px 25px rgba(0,0,0,0.3); --star-empty: #374151;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; transition:var(--transition); }
+    .container { max-width:1280px; margin:0 auto; padding:0 1rem; }
+    a { text-decoration:none; color:inherit; }
+
+    /* Header */
+    .header { background:var(--card-bg); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:1000; backdrop-filter:blur(10px); }
+    .nav-container { display:flex; justify-content:space-between; align-items:center; padding:1rem 0; }
+    .logo { font-size:1.8rem; font-weight:700; background:linear-gradient(135deg,#ec4899,#f472b6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .nav { display:flex; gap:2rem; align-items:center; }
+    .nav-link { font-weight:500; color:var(--text); transition:var(--transition); position:relative; }
+    .nav-link:hover, .nav-link.active { color:var(--primary); }
+    .nav-link.active::after { content:''; position:absolute; bottom:-8px; left:0; width:100%; height:3px; background:var(--primary); border-radius:2px; }
+
+    .dropdown { position:relative; }
+    .dropdown-toggle { display:flex; align-items:center; gap:0.5rem; }
+    .dropdown-menu {
+      position:absolute; top:100%; left:0; background:var(--card-bg); border:1px solid var(--border);
+      border-radius:var(--radius); min-width:200px; opacity:0; visibility:hidden; transform:translateY(-10px);
+      transition:var(--transition); box-shadow:var(--shadow); z-index:100;
+    }
+    .dropdown:hover .dropdown-menu { opacity:1; visibility:visible; transform:translateY(0); }
+    .dropdown-item { display:block; padding:0.75rem 1rem; color:var(--text); font-weight:500; transition:var(--transition); }
+    .dropdown-item:hover { background:var(--light); color:var(--primary); }
+
+    .header-actions { display:flex; align-items:center; gap:1rem; }
+    .search-box input {
+      padding:0.6rem 1rem 0.6rem 2.5rem; border:1px solid var(--border); border-radius:50px;
+      background:var(--light); width:220px; font-size:0.9rem;
+    }
+    .search-box::before {
+      content:'\f002'; font-family:'Font Awesome 6 Free'; font-weight:900;
+      position:absolute; left:0.9rem; top:50%; transform:translateY(-50%); color:var(--gray);
+    }
+    .theme-toggle {
+      background:var(--light); border:1px solid var(--border); width:50px; height:26px;
+      border-radius:50px; position:relative; cursor:pointer;
+    }
+    .toggle-ball {
+      position:absolute; top:3px; left:3px; width:18px; height:18px;
+      background:var(--primary); border-radius:50%; transition:var(--transition);
+    }
+    [data-theme="dark"] .toggle-ball { transform:translateX(24px); }
+    .cart-btn {
+      background:var(--primary); color:white; padding:0.6rem 1rem; border-radius:50px;
+      font-weight:600; display:flex; align-items:center; gap:0.5rem; position:relative;
+    }
+    .cart-count {
+      position:absolute; top:-8px; right:-8px; background:white; color:var(--primary);
+      font-size:0.7rem; font-weight:700; width:18px; height:18px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+    }
+
+    .breadcrumb { padding:1.5rem 0; color:var(--gray); font-size:0.95rem; }
+    .breadcrumb a { color:var(--primary); font-weight:500; }
+
+    .product-details {
+      display:grid; grid-template-columns:1fr 1fr; gap:3rem; margin:2rem 0;
+      animation:fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+
+    .main-img {
+      width:100%; height:520px; object-fit:cover; border-radius:var(--radius);
+      box-shadow:var(--shadow); transition:var(--transition);
+    }
+    .main-img:hover { transform:scale(1.02); }
+
+    .product-info h1 { font-size:2.4rem; margin-bottom:0.5rem; }
+    .rating { display:flex; align-items:center; gap:0.5rem; margin:0.5rem 0; font-size:1rem; }
+    .stars i { color:var(--star-empty); font-size:1.1rem; }
+    .stars .filled { color:var(--star-filled); }
+    .review-link { color:var(--primary); font-weight:500; margin-left:0.5rem; }
+
+    .price { font-size:2.2rem; font-weight:700; color:var(--primary); margin:1rem 0; }
+    .description { margin:1.5rem 0; line-height:1.8; }
+
+    .quantity { display:flex; align-items:center; gap:1rem; margin:1.5rem 0; }
+    .qty-btn {
+      width:40px; height:40px; background:var(--light); border:1px solid var(--border);
+      border-radius:8px; font-size:1.2rem; cursor:pointer; transition:var(--transition);
+    }
+    .qty-btn:hover { background:var(--primary); color:white; }
+    .qty-input {
+      width:60px; text-align:center; padding:0.5rem; border:1px solid var(--border);
+      border-radius:8px; font-weight:600;
+    }
+
+    .actions { display:flex; gap:1rem; margin:2rem 0; }
+
+    /* ADD TO CART BUTTON — ZERO BORDER / ZERO OUTLINE */
+    .btn-primary {
+      flex:1;
+      padding:1rem;
+      border-radius:12px;
+      background:var(--primary);
+      color:white;
+      font-weight:600;
+      font-size:1rem;
+      cursor:pointer;
+      transition:var(--transition);
+      border:none !important;
+      outline:none !important;
+      box-shadow:0 6px 16px rgba(236,72,153,0.3);
+    }
+    .btn-primary:hover {
+      background:var(--primary-dark);
+      transform:translateY(-3px);
+    }
+    .btn-primary:focus,
+    .btn-primary:active {
+      outline:none !important;
+      border:none !important;
+      box-shadow:0 8px 20px rgba(236,72,153,0.4);
+    }
+
+    .btn-secondary {
+      flex:1; padding:1rem; border-radius:12px; background:var(--light);
+      color:var(--text); border:1px solid var(--border); font-weight:600;
+      transition:var(--transition);
+    }
+    .btn-secondary:hover { background:#fce7f3; border-color:var(--primary); color:var(--primary); }
+
+    .tabs { margin-top:3rem; border-top:1px solid var(--border); padding-top:2rem; }
+    .tab-buttons { display:flex; gap:2rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border); }
+    .tab-btn { padding:0.75rem 0; font-weight:500; color:var(--gray); cursor:pointer; position:relative; }
+    .tab-btn.active { color:var(--primary); }
+    .tab-btn.active::after { content:''; position:absolute; bottom:-1px; left:0; width:100%; height:3px; background:var(--primary); border-radius:2px; }
+    .tab-content { display:none; padding:1.5rem 0; line-height:1.8; }
+    .tab-content.active { display:block; animation:fadeIn 0.4s ease; }
+
+    .footer { background:var(--card-bg); padding:4rem 0 2rem; border-top:1px solid var(--border); margin-top:5rem; }
+    .footer-container { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:2rem; margin-bottom:3rem; }
+    .footer-col h3, .footer-col h4 { color:var(--primary); margin-bottom:1rem; }
+    .footer-col a { display:block; color:var(--gray); margin-bottom:0.5rem; transition:var(--transition); }
+    .footer-col a:hover { color:var(--primary); padding-left:0.5rem; }
+    .social-links { display:flex; gap:1rem; margin-top:1rem; }
+    .social-links a {
+      width:40px; height:40px; background:var(--light); border-radius:50%;
+      display:flex; align-items:center; justify-content:center; font-size:1.2rem; color:var(--text);
+    }
+    .social-links a:hover { background:var(--primary); color:white; }
+    .copyright { text-align:center; color:var(--gray); font-size:0.9rem; padding-top:2rem; border-top:1px solid var(--border); }
+
+    @media (max-width:992px) { .product-details { grid-template-columns:1fr; } .main-img { height:400px; } }
+    @media (max-width:768px) { .nav { display:none; } .actions { flex-direction:column; } }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">SKINCARE</a>
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <div class="dropdown">
+          <a href="shop.html" class="nav-link dropdown-toggle active">Shop <i class="fas fa-chevron-down"></i></a>
+          <ul class="dropdown-menu">
+            <li><a href="shop.html" class="dropdown-item">All Products</a></li>
+            <li><a href="product_details.html?id=1" class="dropdown-item">Single Product</a></li>
+          </ul>
+        </div>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="my-orders.html" class="nav-link">My Order</a>
+      </nav>
+      <div class="header-actions">
+        <div class="search-box" style="position:relative;">
+          <input type="search" placeholder="Search…">
+        </div>
+        <button id="themeToggle" class="theme-toggle"><div class="toggle-ball"></div></button>
+        <a href="cart.html" class="cart-btn">
+          <i class="fas fa-shopping-bag"></i> Cart <span id="cartCount" class="cart-count">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breadcrumb & Product Details (unchanged) -->
+  <div class="container breadcrumb">
+    <a href="index.html">Home</a> <span>></span>
+    <a href="shop.html">Shop</a> <span>></span>
+    <span id="productTitle">Product</span>
+  </div>
+
+  <section class="container product-details">
+    <div class="product-gallery">
+      <img id="mainImg" class="main-img" src="" alt="">
+    </div>
+    <div class="product-info">
+      <h1 id="title"></h1>
+      <div class="rating">
+        <div class="stars" id="stars"></div>
+        <span id="rating"></span>
+        <a href="#reviews" class="review-link" id="reviewLink"></a>
+      </div>
+      <div class="price" id="price"></div>
+      <p class="description" id="description">
+        A lightweight, fast-absorbing serum that delivers deep hydration and strengthens the skin barrier.
+      </p>
+      <div class="quantity">
+        <button class="qty-btn" onclick="changeQty(-1)">-</button>
+        <input type="number" class="qty-input" id="qty" value="1" min="1">
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+      <div class="actions">
+        <!-- NO BORDER ON THIS BUTTON -->
+        <button class="btn-primary" onclick="addToCartFromDetails()">
+          Add to Cart
+        </button>
+        <button class="btn-secondary">
+          Wishlist
+        </button>
+      </div>
+      <div class="meta">
+        <p><strong>Category:</strong> <span id="category"></span></p>
+        <p><strong>SKU:</strong> <span id="sku"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabs & Footer (unchanged) -->
+  <section class="container tabs">
+    <div class="tab-buttons">
+      <div class="tab-btn active" data-tab="desc">Description</div>
+      <div class="tab-btn" data-tab="ingredients">Ingredients</div>
+      <div class="tab-btn" data-tab="usage">How to Use</div>
+    </div>
+    <div class="tab-content active" id="desc">...</div>
+    <div class="tab-content" id="ingredients">...</div>
+    <div class="tab-content" id="usage">...</div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-col"><h3>SKINCARE</h3><p>Natural. Clean. Effective.</p></div>
+      <div class="footer-col"><h4>Quick Links</h4><a href="index.html">Home</a><a href="shop.html">Shop</a></div>
+    </div>
+    <p class="copyright">© <span id="currentYear"></span> SKINCARE. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    html.dataset.theme = savedTheme;
+    themeToggle.addEventListener('click', () => {
+      const newTheme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      html.dataset.theme = newTheme;
+      localStorage.setItem('theme', newTheme);
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = parseInt(urlParams.get('id')) || 1;
+
+    const products = [
+      { id: 1, title: "Hydrating Serum", price: 42.00, img: "https://sukinnaturals.com.au/cdn/shop/files/Sukin_Hydrating_Serum_Product_Image_BOTTLE_Large_0863bb49-f73f-4f5a-9f11-94074f099a48.jpg?v=1689312042", category: "serum", rating: 4.8, reviewsCount: 128, sku: "HS-001" },
+      // ... other products
+    ];
+
+    const product = products.find(p => p.id === productId) || products[0];
+
+    document.getElementById('mainImg').src = product.img;
+    document.getElementById('title').textContent = product.title;
+    document.getElementById('productTitle').textContent = product.title;
+    document.getElementById('price').textContent = `$${product.price.toFixed(2)}`;
+    document.getElementById('category').textContent = product.category.charAt(0).toUpperCase() + product.category.slice(1);
+    document.getElementById('sku').textContent = product.sku;
+
+    const starsContainer = document.getElementById('stars');
+    const full = Math.floor(product.rating);
+    const half = product.rating % 1 >= 0.5;
+    for (let i = 1; i <= 5; i++) {
+      if (i <= full) starsContainer.innerHTML += '<i class="fas fa-star filled"></i>';
+      else if (i === full + 1 && half) starsContainer.innerHTML += '<i class="fas fa-star-half-alt filled"></i>';
+      else starsContainer.innerHTML += '<i class="far fa-star"></i>';
+    }
+    document.getElementById('rating').textContent = product.rating;
+    document.getElementById('reviewLink').textContent = `(${product.reviewsCount} reviews)`;
+
+    const qtyInput = document.getElementById('qty');
+    window.changeQty = (delta) => {
+      let val = parseInt(qtyInput.value) + delta;
+      if (val < 1) val = 1;
+      qtyInput.value = val;
+    };
+
+    window.addToCartFromDetails = () => {
+      const qty = parseInt(qtyInput.value);
+      let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const existing = cart.find(i => i.id === product.id);
+      if (existing) existing.qty += qty;
+      else cart.push({ id: product.id, qty });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      document.getElementById('cartCount').textContent = cart.reduce((s,i)=>s+i.qty,0);
+    };
+
+    document.getElementById('cartCount').textContent = JSON.parse(localStorage.getItem('cart')||'[]').reduce((s,i)=>s+i.qty,0);
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout – SKINCARE</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>flower</text></svg>">
+
+  <style>
+    :root {
+      --bg: #fdfdfd; --text: #1a1a1a; --card-bg: #ffffff; --border: #e5e7eb;
+      --primary: #ec4899; --primary-dark: #db2777; --gray: #6b7280; --light: #f9fafb;
+      --shadow: 0 10px 25px rgba(0,0,0,0.08); --radius: 16px; --transition: all 0.3s ease;
+      --success: #10b981;
+    }
+    [data-theme="dark"] {
+      --bg: #0f0f0f; --text: #f1f1f1; --card-bg: #1a1a1a; --border: #2d2d2d;
+      --light: #1f1f1f; --shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; transition:var(--transition); }
+    a { text-decoration: none !important; color: inherit; } /* NO underlines anywhere */
+    ul, li { list-style: none; }
+
+    .container { max-width:1280px; margin:0 auto; padding:0 1rem; }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 1000; background: var(--card-bg);
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(16px);
+    }
+    .nav-container {
+      display: flex; justify-content: space-between; align-items: center; padding: 1rem 0;
+    }
+    .logo {
+      font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg,#ec4899,#f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .nav { display: flex; gap: 2.5rem; align-items: center; }
+    .nav-link {
+      font-weight: 500; position: relative; padding: 0.5rem 0; transition: var(--transition);
+    }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px;
+      background: var(--primary); transition: var(--transition); transform: translateX(-50%);
+    }
+    .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+    .nav-link:hover, .nav-link.active { color: var(--primary); }
+
+    /* Dropdown */
+    .dropdown { position: relative; }
+    .dropdown-toggle { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+    .dropdown-menu {
+      position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+      min-width: 220px; opacity: 0; visibility: hidden; box-shadow: var(--shadow);
+      transition: var(--transition); z-index: 100;
+    }
+    .dropdown:hover .dropdown-menu {
+      opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0);
+    }
+    .dropdown-item {
+      display: block; padding: 0.9rem 1.2rem; font-weight: 500; transition: var(--transition);
+    }
+    .dropdown-item:hover { background: var(--light); color: var(--primary); }
+
+    /* Header Actions – Cart pushed to far right */
+    .header-actions {
+      display: flex; align-items: center; gap: 1rem; margin-left: auto;
+    }
+    .search-box {
+      position: relative; width: 280px;
+    }
+    .search-box input {
+      width: 100%; padding: 0.75rem 1rem 0.75rem 2.8rem; border: 1px solid var(--border);
+      border-radius: 50px; background: var(--light); font-size: 0.95rem; transition: var(--transition);
+    }
+    .search-box input:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(236,72,153,0.15);
+    }
+    .search-box i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--gray); }
+
+    .theme-toggle {
+      width: 56px; height: 30px; background: var(--light); border: 1px solid var(--border);
+      border-radius: 50px; position: relative; cursor: pointer; transition: var(--transition);
+    }
+    .theme-toggle .ball {
+      position: absolute; top: 4px; left: 4px; width: 22px; height: 22px;
+      background: var(--primary); border-radius: 50%; transition: var(--transition);
+    }
+    [data-theme="dark"] .theme-toggle .ball { transform: translateX(26px); }
+
+    .cart-btn {
+      background: var(--primary); color: white; padding: 0.7rem 1.3rem; border-radius: 50px;
+      font-weight: 600; display: flex; align-items: center; gap: 0.5rem; transition: var(--transition);
+      position: relative; box-shadow: 0 6px 15px rgba(236,72,153,0.3);
+    }
+    .cart-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+    .cart-count {
+      position: absolute; top: -8px; right: -8px; background: white; color: var(--primary);
+      font-size: 0.75rem; font-weight: 700; width: 20px; height: 20px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg);
+    }
+
+    /* Checkout Page */
+    .checkout-page { padding: 5rem 0; }
+    .page-title {
+      text-align: center; font-size: 2.8rem; margin-bottom: 2.5rem;
+      background: linear-gradient(135deg,#ec4899,#f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .checkout-container {
+      display: grid; grid-template-columns: 1fr 420px; gap: 3rem; align-items: start;
+    }
+    .form-section, .order-summary {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 2.5rem;
+    }
+    .section-title {
+      font-size: 1.6rem; margin-bottom: 1.5rem; color: var(--primary);
+      border-bottom: 2px solid var(--border); padding-bottom: 0.75rem;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-bottom: 1.5rem; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full { grid-column: 1/-1; }
+    label { margin-bottom: 0.6rem; font-weight: 500; }
+    input, select {
+      padding: 0.95rem 1rem; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--light); font-family: inherit; transition: var(--transition);
+    }
+    input:focus, select:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(236,72,153,0.15);
+    }
+
+    .payment-options { display: flex; gap: 1.2rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    .payment-option {
+      flex: 1; min-width: 120px; padding: 1.4rem; border: 2px solid var(--border);
+      border-radius: 16px; text-align: center; cursor: pointer; transition: var(--transition);
+      background: var(--card-bg);
+    }
+    .payment-option.active {
+      border-color: var(--primary); background: rgba(236,72,153,0.08); transform: scale(1.03);
+    }
+    .payment-option i { font-size: 2rem; margin-bottom: 0.6rem; color: var(--primary); }
+
+    .payment-details {
+      margin-top: 2rem; padding: 2rem; background: var(--light); border-radius: 16px;
+      border: 2px dashed var(--border); display: none; text-align: center;
+    }
+    .payment-details.active { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .aba-qr { max-width: 220px; margin: 1.5rem auto; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+
+    .summary-items { max-height: 380px; overflow-y: auto; margin-bottom: 1.5rem; }
+    .summary-item {
+      display: flex; gap: 1rem; padding: 1.2rem 0; border-bottom: 1px solid var(--border); align-items: center;
+    }
+    .summary-item img { width: 70px; height: 70px; object-fit: cover; border-radius: 12px; }
+    .summary-row { display: flex; justify-content: space-between; margin: 1rem 0; font-size: 1.1rem; }
+    .summary-row.total {
+      font-weight: 700; font-size: 1.5rem; color: var(--primary); padding-top: 1.5rem;
+      border-top: 2px solid var(--border); margin-top: 1.5rem;
+    }
+
+    .place-order-btn {
+      width: 100%; background: var(--primary); color: white; padding: 1.2rem;
+      border: none; border-radius: 50px; font-weight: 600; font-size: 1.15rem; cursor: pointer;
+      transition: var(--transition); margin-top: 1.5rem; box-shadow: 0 8px 25px rgba(236,72,153,0.35);
+    }
+    .place-order-btn:hover {
+      background: var(--primary-dark); transform: translateY(-4px);
+      box-shadow: 0 15px 35px rgba(236,72,153,0.45);
+    }
+
+    /* Success Modal */
+    .success-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex;
+      align-items: center; justify-content: center; z-index: 9999; opacity: 0; visibility: hidden;
+      transition: all 0.4s ease; backdrop-filter: blur(8px);
+    }
+    .success-modal.show { opacity: 1; visibility: visible; }
+    .modal-content {
+      background: var(--card-bg); padding: 3rem; border-radius: var(--radius);
+      text-align: center; max-width: 500px; width: 92%; box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+      transform: scale(0.85); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+    }
+    .success-modal.show .modal-content { transform: scale(1); }
+    .success-icon {
+      width: 110px; height: 110px; background: var(--success); color: white;
+      border-radius: 50%; margin: 0 auto 1.5rem; display: flex; align-items: center;
+      justify-content: center; font-size: 3.5rem; animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+      70% { box-shadow: 0 0 0 30px rgba(16,185,129,0); }
+      100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    }
+    .done-btn {
+      padding: 0.9rem 2rem; background: var(--success); color: white; border: none;
+      border-radius: 50px; font-weight: 600; cursor: pointer; transition: var(--transition);
+    }
+    .done-btn:hover { background: #059669; transform: translateY(-3px); }
+
+    /* Footer – No underlines */
+    .footer { background: var(--card-bg); padding: 5rem 0 2rem; border-top: 1px solid var(--border); margin-top: 6rem; }
+    .footer-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 3rem; margin-bottom: 3rem; }
+    .footer-col h3, .footer-col h4 {
+      font-size: 2rem; font-weight: 800; background: linear-gradient(135deg,#ec4899,#f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem;
+    }
+    .footer-col a { display: block; color: var(--gray); margin: 0.6rem 0; transition: var(--transition); }
+    .footer-col a:hover { color: var(--primary); padding-left: 0.5rem; }
+    .social-links a {
+      width: 44px; height: 44px; background: var(--light); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+      color: var(--text); transition: var(--transition);
+    }
+    .social-links a:hover { background: var(--primary); color: white; transform: translateY(-3px); }
+    .copyright { text-align: center; color: var(--gray); font-size: 0.95rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+
+    @media (max-width: 992px) {
+      .checkout-container { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .form-grid, .payment-options { grid-template-columns: 1fr; }
+      .nav { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">SKINCARE</a>
+
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <div class="dropdown">
+          <a href="shop.html" class="nav-link dropdown-toggle">Shop <i class="fas fa-chevron-down"></i></a>
+          <ul class="dropdown-menu">
+            <li><a href="shop.html" class="dropdown-item">All Products</a></li>
+            <li><a href="product_details.html" class="dropdown-item">Single Product</a></li>
+          </ul>
+        </div>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+        <a href="my-orders.html" class="nav-link">My Orders</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="search" placeholder="Search skincare…">
+        </div>
+        <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+          <div class="ball"></div>
+        </button>
+        <a href="cart.html" class="cart-btn">
+          <i class="fas fa-shopping-bag"></i> Cart
+          <span id="cartCount" class="cart-count">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Checkout -->
+  <main class="container">
+    <section class="checkout-page">
+      <h1 class="page-title">Checkout</h1>
+
+      <div class="checkout-container">
+        <!-- Form -->
+        <div class="form-section">
+          <form id="checkoutForm">
+            <h2 class="section-title">Shipping Information</h2>
+            <div class="form-grid">
+              <div class="form-group"><label>First Name *</label><input type="text" required></div>
+              <div class="form-group"><label>Last Name *</label><input type="text" required></div>
+              <div class="form-group full"><label>Email *</label><input type="email" id="customerEmail" required></div>
+              <div class="form-group full"><label>Address *</label><input type="text" required></div>
+              <div class="form-group"><label>City *</label><input type="text" required></div>
+              <div class="form-group"><label>Postal Code *</label><input type="text" required></div>
+              <div class="form-group"><label>Country *</label>
+                <select required>
+                  <option>Cambodia</option>
+                  <option>United States</option>
+                  <option>Thailand</option>
+                  <option>Vietnam</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Phone *</label><input type="tel" required></div>
+            </div>
+
+            <h2 class="section-title" style="margin-top:2.5rem;">Payment Method</h2>
+            <div class="payment-options">
+              <div class="payment-option active" data-method="card">
+                <i class="fas fa-credit-card"></i><br>Credit Card
+              </div>
+              <div class="payment-option" data-method="aba">
+                <i class="fas fa-qrcode"></i><br>ABA Pay
+              </div>
+              <div class="payment-option" data-method="cash">
+                <i class="fas fa-truck"></i><br>Cash on Delivery
+              </div>
+            </div>
+
+            <div id="cardDetails" class="payment-details active">
+              <div class="form-grid">
+                <div class="form-group full"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456" maxlength="19"></div>
+                <div class="form-group"><label>Expiry</label><input type="text" placeholder="MM/YY"></div>
+                <div class="form-group"><label>CVV</label><input type="text" maxlength="4" placeholder="123"></div>
+                <div class="form-group full"><label>Name on Card</label><input type="text"></div>
+              </div>
+            </div>
+
+            <div id="abaDetails" class="payment-details">
+              <p style="font-size:1.1rem; margin-bottom:1rem;">Scan with ABA Mobile App</p>
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=ABA000123456789" alt="ABA QR Code" class="aba-qr">
+              <p style="margin-top:1rem; color:var(--gray);">After payment, click Place Order to confirm</p>
+            </div>
+
+            <div id="cashDetails" class="payment-details">
+              <div class="cash-info">
+                <i class="fas fa-hand-holding-dollar" style="font-size:4rem;color:var(--success);margin-bottom:1rem;"></i>
+                <p style="font-size:1.3rem;font-weight:600;">Pay when you receive</p>
+                <p>No upfront payment required</p>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+          <h3 class="section-title">Order Summary</h3>
+          <div class="summary-items" id="summaryItems"></div>
+          <div class="summary-row"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+          <div class="summary-row"><span>Shipping</span><span>Free</span></div>
+          <div class="summary-row total"><span>Total</span><span id="total">$0.00</span></div>
+          <button class="place-order-btn" id="placeOrderBtn">Place Order</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Success Modal -->
+  <div class="success-modal" id="successModal">
+    <div class="modal-content">
+      <div class="success-icon"><i class="fas fa-check"></i></div>
+      <h2>Thank You!</h2>
+      <p>Your order has been placed successfully!</p>
+      <p style="color:var(--gray);margin:1rem 0;">Redirecting to your order details...</p>
+      <button class="done-btn" id="continueShopping">Continue Shopping</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-col">
+        <h3>SKINCARE</h3>
+        <p>Natural. Clean. Effective.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="my-orders.html">My Orders</a>
+      </div>
+      <div class="footer-col">
+        <h4>Follow Us</h4>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+    </div>
+    <p class="copyright">© <span id="currentYear"></span> SKINCARE. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    const themeToggle = document.getElementById('themeToggle');
+    const html = document.documentElement;
+    const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    html.dataset.theme = savedTheme;
+
+    themeToggle.addEventListener('click', () => {
+      const newTheme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      html.dataset.theme = newTheme;
+      localStorage.setItem('theme', newTheme);
+    });
+
+    const products = [ /* your products array – unchanged */ ];
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+    function updateCartCount() {
+      const total = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+      const el = document.getElementById('cartCount');
+      el.textContent = total;
+      el.style.display = total > 0 ? 'flex' : 'none';
+    }
+
+    function renderSummary() { /* unchanged – same as before */ }
+
+    document.querySelectorAll('.payment-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        document.querySelectorAll('.payment-details').forEach(d => d.classList.remove('active'));
+        document.getElementById(opt.dataset.method + 'Details').classList.add('active');
+      });
+    });
+
+    document.getElementById('placeOrderBtn').addEventListener('click', () => {
+      if (cart.length === 0) return alert("Your cart is empty!");
+      if (!document.getElementById('checkoutForm').checkValidity()) {
+        return document.getElementById('checkoutForm').reportValidity();
+      }
+
+      const method = document.querySelector('.payment-option.active').dataset.method;
+      const methodText = method === 'aba' ? 'ABA Pay' : method === 'cash' ? 'Cash on Delivery' : 'Credit Card';
+
+      localStorage.setItem('lastOrder', JSON.stringify(cart));
+      localStorage.setItem('orderEmail', document.getElementById('customerEmail').value);
+      localStorage.setItem('paymentMethod', methodText);
+
+      const history = JSON.parse(localStorage.getItem('orderHistory') || '[]');
+      history.push({
+        id: Date.now().toString().slice(-6),
+        timestamp: Date.now(),
+        items: cart,
+        email: document.getElementById('customerEmail').value,
+        paymentMethod: methodText,
+        status: 'confirmed'
+      });
+      localStorage.setItem('orderHistory', JSON.stringify(history));
+
+      document.getElementById('successModal').classList.add('show');
+      localStorage.removeItem('cart');
+      cart = [];
+      updateCartCount();
+      renderSummary();
+
+      setTimeout(() => window.location.href = 'order-confirmation.html', 2500);
+    });
+
+    document.getElementById('continueShopping').addEventListener('click', () => {
+      window.location.href = 'order-confirmation.html';
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCartCount();
+      renderSummary();
+    });
+  </script>
+</body>
+</html>

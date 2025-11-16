@@ -1,0 +1,28 @@
+/* [All your original CSS + new additions below] */
+
+:root {
+  --bg-light: #fdfdfd; --bg-dark: #f8f9fa; --card-bg: #fff; --text-color: #212529;
+  --border-color: #e9ecef; --primary-color: #ec4899; --accent-color: #f472b6;
+}
+[data-theme="dark"] { --bg-light: #121212; --bg-dark: #1e1e1e; --card-bg: #252525; --text-color: #e0e0e0; --border-color: #333; }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-color); line-height: 1.6; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+/* Header, Nav, Hero, Cards, Footer – same as before */
+.header { background: var(--card-bg); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
+.nav-container { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+.logo { font-weight: 700; font-size: 1.8rem; color: var(--primary-color); text-decoration: none; }
+.nav-link { margin: 0 1rem; color: var(--text-color); text-decoration: none; }
+.nav-link.active { color: var(--primary-color); font-weight: 600; }
+
+.hero { position: relative; height: 500px; overflow: hidden; }
+.hero-img { width: 100%; height: 100%; object-fit: cover; }
+.hero-content { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: white; }
+.btn-primary, .btn-add { background: var(--primary-color); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; }
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem; }
+
+.footer { background: var(--card-bg); padding: 3rem 0 1rem; margin-top: 4rem; border-top: 1px solid var(--border-color); }
+.footer-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+.social-links a { margin: 0 0.5rem; font-size: 1.5rem; color: var(--text-color); }
